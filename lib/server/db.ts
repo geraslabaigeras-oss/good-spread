@@ -9,10 +9,32 @@ let client: SupabaseClient | null = null;
 const url = () => process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-/** True when Supabase isn't configured: use the local JSON store (local dev only). */
+let down = false;
+let probe: Promise<void> | null = null;
+
+/**
+ * Check once per server process that the Supabase host answers. If it doesn't (project deleted or paused,
+ * no network), fall back to the local store so the board keeps working instead of failing every request.
+ */
+export function ensureStore(): Promise<void> {
+  if (!url() || !key()) return Promise.resolve();
+  probe ??= (async () => {
+    try {
+      const ctl = AbortSignal.timeout(2500);
+      const r = await fetch(`${url()}/rest/v1/`, { headers: { apikey: key()! }, signal: ctl });
+      if (r.status >= 500) throw new Error(`supabase ${r.status}`);
+    } catch (e) {
+      down = true;
+      console.error('Supabase unreachable, using the local store:', e instanceof Error ? e.message : e);
+    }
+  })();
+  return probe;
+}
+
+/** True when Supabase isn't configured or isn't reachable: use the local JSON store. */
 export function isLocal(): boolean {
+  if (down) return true;
   if (url() && key()) return false;
-  if (process.env.VERCEL) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing');
   return true;
 }
 
@@ -48,6 +70,7 @@ export async function getProductionById(id: string): Promise<ProdRow | null> {
 
 /** Fetch, seeding the demo production on first use. */
 export async function getOrSeed(slug: string): Promise<ProdRow | null> {
+  await ensureStore();
   const row = await getProduction(slug);
   if (row || slug !== 'jacket-campaign') return row;
   await resetProduction(slug, true);

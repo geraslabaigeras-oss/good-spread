@@ -4,14 +4,14 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 /**
- * Local-dev fallback used ONLY when SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are missing.
+ * Fallback used when Supabase is missing or unreachable.
  * Same tables as supabase/schema.sql, kept in one JSON file so it survives dev reloads.
- * Not for Vercel (each instance would have its own copy).
+ * On Vercel it lives in /tmp: each instance has its own copy, so it is a stand-in, not a database.
  */
 type Row = Record<string, unknown>;
 type Tables = { productions: Row[]; events: Row[]; revisions: Row[]; viewers: Row[]; acks: Row[]; extractions: Row[]; people?: Row[]; seq: number };
 
-const FILE = path.join(process.cwd(), '.data', 'local-db.json');
+const FILE = process.env.VERCEL ? path.join('/tmp', 'gs-local-db.json') : path.join(process.cwd(), '.data', 'local-db.json');
 
 function load(): Tables {
   try {

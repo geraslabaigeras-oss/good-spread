@@ -1,6 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ensureStore } from './db';
 
 export const DEMO_SLUG = 'jacket-campaign';
 
@@ -25,7 +26,7 @@ export async function parseJson<T extends z.ZodType>(req: Request, schema: T): P
 }
 
 export function handle(fn: () => Promise<Response>): Promise<Response> {
-  return fn().catch((e: unknown) => {
+  return ensureStore().then(fn).catch((e: unknown) => {
     console.error(e);
     return fail(500, e instanceof Error ? e.message : 'server_error');
   });
