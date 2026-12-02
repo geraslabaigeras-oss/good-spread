@@ -8,7 +8,7 @@ import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 const noop = () => () => {};
-const lastSlug = () => { try { return localStorage.getItem('gs-last-slug') ?? 'jacket-campaign'; } catch { return 'jacket-campaign'; } };
+const lastSlug = () => { try { return localStorage.getItem('gs-last-slug') ?? ''; } catch { return ''; } };
 
 export function Stage({ children, backdrop, voice = false, still = false }: { children: React.ReactNode; backdrop?: string | null; voice?: boolean; still?: boolean }) {
   return (
@@ -26,20 +26,20 @@ export function Stage({ children, backdrop, voice = false, still = false }: { ch
 }
 
 const STEPS = [
-  { n: 0, label: 'People', href: '/people' },
   { n: 1, label: 'Brief', href: '/new' },
   { n: 3, label: 'Team', href: '/plan/assemble' },
-  { n: 4, label: 'Production', href: '/board/jacket-campaign' },
+  { n: 4, label: 'Production', href: '/try' },
+  { n: 0, label: 'Your people', href: '/people' },
 ];
 
 export function TopBar({ step, right }: { step: number; right?: React.ReactNode }) {
-  const last = useSyncExternalStore(noop, lastSlug, () => 'jacket-campaign');
+  const last = useSyncExternalStore(noop, lastSlug, () => '');
   return (
     <div className="flex items-center justify-between px-8 pt-6">
       <Link href="/" aria-label="good spread"><Wordmark /></Link>
       <nav className="glass-soft relative flex gap-1 p-1">
         {STEPS.map((s) => (
-          <Link key={s.n} href={s.n === 4 ? `/board/${last}` : s.href} className="relative rounded-full px-4 py-1.5 text-[13px]">
+          <Link key={s.n} href={s.n === 4 && last ? `/board/${last}` : s.href} className="relative rounded-full px-4 py-1.5 text-[13px]">
             {s.n === step && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-white shadow-[0_2px_10px_rgb(80_60_40/0.1)]" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
             <span className={`relative ${s.n === step ? 'text-ink' : 'text-grey-1 hover:text-ink'}`}>
               {s.label}

@@ -3,7 +3,7 @@
 import useSWR from 'swr';
 import { motion } from 'motion/react';
 import { useCallback, useRef, useState } from 'react';
-import { ArrowUpRight, Plane, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Clock, Plane, RotateCcw, UserX } from 'lucide-react';
 import type { BoardState, PublicPending } from '@/lib/server/views';
 import type { Change, Receipt } from '@/lib/types';
 import { fmtDate, fmtEur } from '@/lib/format';
@@ -251,6 +251,7 @@ function BoardInner({ slug }: { slug: string }) {
         </nav>
         <div className="mt-auto space-y-3 px-2">
           <p className="text-[13px] leading-5 text-neutral-500">Every change updates everyone&rsquo;s call time and message.</p>
+          {slug.startsWith('try-') && <a href="/try" className="block text-[13px] text-neutral-600 hover:text-neutral-950">Start over</a>}
           {slug === 'jacket-campaign' && <button onClick={(e) => reset(e.shiftKey)} className="text-[13px] text-neutral-600 hover:text-neutral-950">Start over</button>}
         </div>
       </aside>
@@ -263,18 +264,21 @@ function BoardInner({ slug }: { slug: string }) {
             <span className={`border-b-2 pb-0.5 text-[17px] tabular-nums ${b.remaining < 0 ? 'border-red-600 text-red-600' : 'border-neutral-950'}`}>{fmtEur(Math.round(b.total))} <span className="text-neutral-400">/ {fmtEur(b.cap)}</span></span>
             {!data.pending && (
               <div className="relative">
-                <button data-demo="simulate-delay" onClick={() => setHappenOpen((x) => !x)} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.1)] hover:bg-neutral-50">Something happens…</button>
+                <button data-demo="simulate-delay" onClick={() => setHappenOpen((x) => !x)} className="inline-flex h-11 items-center gap-2.5 rounded-full bg-neutral-950 px-5 text-[15px] font-medium text-white">
+                  {!happenOpen && <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#7fb0ff] opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-[#7fb0ff]" /></span>}
+                  Something happens…
+                </button>
                 {happenOpen && (
                   <div className="absolute right-0 top-12 z-50 w-[300px] overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_24px_60px_rgba(0,0,0,.18),0_0_0_0.5px_rgba(0,0,0,.08)]">
                     <div className="px-3 pb-1 pt-2 text-[12px] text-neutral-500">Simulate a real-world change</div>
-                    {p.travel[0] && <button onClick={simulateDelay} className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left hover:bg-neutral-50"><span className="text-[14px]">✈ Flight lands late</span><span className="text-[12px] text-neutral-500">{nameOf(p.travel[0].personId)}&rsquo;s flight slips 2 h</span></button>}
-                    {models[0] && <button onClick={() => runningLate(models[0].id, 45)} className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left hover:bg-neutral-50"><span className="text-[14px]">⏱ Someone is running late</span><span className="text-[12px] text-neutral-500">{models[0].name} texts: 45 min late</span></button>}
-                    {models[1] && <button onClick={() => cantMakeIt(models[1].id)} className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left hover:bg-neutral-50"><span className="text-[14px]">✕ Someone can&rsquo;t make it</span><span className="text-[12px] text-neutral-500">{models[1].name}&rsquo;s agent cancels</span></button>}
+                    {p.travel[0] && <button onClick={simulateDelay} className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left hover:bg-neutral-50"><span className="inline-flex items-center gap-2 text-[14px]"><Plane className="size-4" /> Flight lands late</span><span className="text-[12px] text-neutral-500">{nameOf(p.travel[0].personId)}&rsquo;s flight slips 2 h</span></button>}
+                    {models[0] && <button onClick={() => runningLate(models[0].id, 45)} className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left hover:bg-neutral-50"><span className="inline-flex items-center gap-2 text-[14px]"><Clock className="size-4" /> Someone is running late</span><span className="text-[12px] text-neutral-500">{models[0].name} texts: 45 min late</span></button>}
+                    {models[1] && <button onClick={() => cantMakeIt(models[1].id)} className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left hover:bg-neutral-50"><span className="inline-flex items-center gap-2 text-[14px]"><UserX className="size-4" /> Someone can&rsquo;t make it</span><span className="text-[12px] text-neutral-500">{models[1].name}&rsquo;s agent cancels</span></button>}
                   </div>
                 )}
               </div>
             )}
-            <a href="#messages" className="inline-flex h-11 items-center rounded-full bg-neutral-950 px-5 text-[15px] font-medium text-white">Call sheet</a>
+            <a href="#messages" className="inline-flex h-11 items-center rounded-full bg-white px-5 text-[15px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.1)] hover:bg-neutral-50">Call sheet</a>
           </div>
         </div>
 

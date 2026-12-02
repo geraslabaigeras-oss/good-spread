@@ -62,10 +62,10 @@ export function PlansChange() {
   }, [told.on]);
 
   const plan = storm.on
-    ? [['10:00', 'Hair & make-up', 'Studio'], ['11:00', 'Look 02 · Exterior', 'Old town courtyard'], ['14:00', 'Look 01 · Studio', 'Talent 01'], ['17:30', 'Wrap', 'Driver to VNO 18:10']]
-    : [['10:00', 'Hair & make-up', 'Studio'], ['11:00', 'Look 01 · Studio', 'Talent 01'], ['14:00', 'Look 02 · Exterior', 'Old town courtyard'], ['17:30', 'Wrap', 'Driver to VNO 18:10']];
+    ? [['10:00', 'Hair & make-up', 'Studio'], ['11:00', 'Look 02 · Exterior', 'Old town courtyard'], ['14:00', 'Look 01 · Studio', 'Ieva'], ['17:30', 'Wrap', 'Driver to VNO 18:10']]
+    : [['10:00', 'Hair & make-up', 'Studio'], ['11:00', 'Look 01 · Studio', 'Ieva'], ['14:00', 'Look 02 · Exterior', 'Old town courtyard'], ['17:30', 'Wrap', 'Driver to VNO 18:10']];
   const msgs = [
-    { app: 'whatsapp' as const, who: 'Talent 01', text: 'Your call moved 12:45 → 13:15. Driver waits at arrivals 10:50.' },
+    { app: 'whatsapp' as const, who: 'Ieva', text: 'Your call moved 12:45 → 13:15. Driver waits at arrivals 10:50.' },
     { app: 'imessage' as const, who: 'Photographer', text: 'Exterior first at 11:00, before the rain. Studio after lunch.' },
     { app: 'gmail' as const, who: 'Studio', text: 'Booking stays 08:00–18:00. Rain cover +€170 added.' },
   ];
@@ -73,8 +73,7 @@ export function PlansChange() {
   return (
     <section id="changes" className="relative z-[1] px-6 pt-24">
       <div className="relative mx-auto max-w-[1280px]">
-        <h2 className="max-w-[820px] text-[56px] font-normal leading-[1.03] tracking-[-0.04em]">Something always breaks. <span className="text-neutral-400">The plan fixes itself.</span></h2>
-        <p className="mt-4 text-[13px] text-neutral-400">Mockup data</p>
+        <h2 className="max-w-[820px] text-[56px] font-normal leading-[1.03] tracking-[-0.04em]">Something always breaks. <span className="text-neutral-400">You pick the fix. Everyone knows.</span></h2>
 
         {/* 1. Storm */}
         <Chapter n="09:12 · Weather" cref={storm.ref} onReplay={storm.replay} title={<>Rain at 14:00.</>} sub="Exterior shot first. Before the storm.">
@@ -125,7 +124,7 @@ export function PlansChange() {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img src={img(CAST[0])} alt="" className="size-11 rounded-full object-cover object-top" />
-                <div><div className="text-[17px] font-medium">Talent 01</div><div className="text-[13px] text-neutral-500">BT 632 · London → Vilnius</div></div>
+                <div><div className="text-[17px] font-medium">Ieva</div><div className="text-[13px] text-neutral-500">BT 632 · London → Vilnius</div></div>
               </div>
               <span className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors duration-500 ${flight.on ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>{flight.on ? 'Delayed 25 min' : 'On time'}</span>
             </div>

@@ -106,6 +106,7 @@ export const WeatherCard = memo(function WeatherCard({ lat, lng, dateISO, place,
   });
   const wet = hours.find((x) => (x.rainP ?? 0) >= 60 || (x.code ?? 0) >= 61);
   const storm = !!wet;
+  const drizzle = !storm && hours.some((x) => (x.code ?? 0) >= 51);
   return (
     <div className={`relative overflow-hidden rounded-[28px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.05)] ${compact ? '' : 'mt-5'}`} style={{ minHeight: compact ? 260 : 300 }}>
       <StormSky key={String(storm)} storm={storm} lite />
@@ -113,7 +114,7 @@ export const WeatherCard = memo(function WeatherCard({ lat, lng, dateISO, place,
         <div className="max-w-[460px]">
           <div className={`text-[13px] ${storm ? 'text-white/80' : 'text-neutral-500'}`}>Weather · {place} · {new Date(`${dateISO}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}</div>
           <div className={`mt-1 ${compact ? 'text-[19px] leading-6' : 'text-[26px] leading-8'} ${storm ? 'text-white' : 'text-neutral-950'}`}>
-            {!data ? 'Reading the forecast…' : storm ? <>Rain from {String(wet!.h).padStart(2, '0')}:00. <span className={storm ? 'text-white/70' : 'text-neutral-400'}>Shoot {exteriorAt ?? 'the exterior look'} before it, or move it to the studio backup.</span></> : <>Dry all day. <span className="text-neutral-400">Good light for the exterior looks.</span></>}
+            {!data ? 'Reading the forecast…' : storm ? <>Rain from {String(wet!.h).padStart(2, '0')}:00. <span className={storm ? 'text-white/70' : 'text-neutral-400'}>Shoot {exteriorAt ?? 'the exterior look'} before it, or move it to the studio backup.</span></> : drizzle ? <>Light drizzle at times. <span className="text-neutral-400">Nothing heavy. Keep a cover for the exterior look.</span></> : <>Dry all day. <span className="text-neutral-400">Good light for the exterior looks.</span></>}
           </div>
           <button onClick={() => setDemoRain((x) => !x)} className={`mt-4 inline-flex h-9 items-center rounded-full px-4 text-[13px] ${storm ? 'bg-white text-neutral-950' : 'bg-neutral-950 text-white'}`}>{demoRain ? 'Back to the real forecast' : 'Simulate rain at 14:00'}</button>
         </div>

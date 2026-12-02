@@ -34,7 +34,15 @@ export function todayISO() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Vilnius' });
 }
 
-export const emptyDraft = (): PlanDraft => ({
+const plusDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** The sample deliverables carry a fixed date: keep the delivery a sensible 3 weeks out instead of in the past. */
+function freshDeadline(d: PlanDraft): PlanDraft {
+  if (d.deliverables.deadlineISO >= plusDays(d.startISO, 5)) return d;
+  return { ...d, deliverables: { ...d.deliverables, deadlineISO: plusDays(d.startISO, 21) } };
+}
+
+export const emptyDraft = (): PlanDraft => freshDeadline({
   title: '',
   brand: 'Vėtra outerwear (demo brand)',
   cap: DEMO_CAP,
@@ -48,7 +56,7 @@ export const emptyDraft = (): PlanDraft => ({
 export function loadDraft(): PlanDraft {
   try {
     const raw = sessionStorage.getItem(KEY);
-    if (raw) return { ...emptyDraft(), ...JSON.parse(raw) };
+    if (raw) return freshDeadline({ ...emptyDraft(), ...JSON.parse(raw) });
   } catch {}
   return emptyDraft();
 }

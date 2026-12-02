@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import type { CreativeBrief } from '@/lib/types';
 import { defaultDna, defaultLooks } from '@/lib/engine';
 import { useDraft, thumb } from '@/lib/plan-store';
-import { VoiceBrief } from '@/components/voice';
 import { Marquee } from '@/components/ui/marquee';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -202,11 +201,10 @@ export default function NewBrief() {
                   <Dial label="Motion clips" value={String(d.deliverables.motion)}>
                     <Slider value={[d.deliverables.motion]} min={0} max={8} step={1} onValueChange={(v) => setDel('motion', Array.isArray(v) ? v[0] : v)} />
                   </Dial>
-                  <Dial label="Delivered in" value={`${daysUntil(d.startISO, d.deliverables.deadlineISO)} days`}>
+                  <Dial label="Delivered in" value={`${daysUntil(d.startISO, d.deliverables.deadlineISO)} day${daysUntil(d.startISO, d.deliverables.deadlineISO) === 1 ? '' : 's'}`}>
                     <Slider value={[daysUntil(d.startISO, d.deliverables.deadlineISO)]} min={5} max={45} step={1} onValueChange={(v) => setDel('deadlineISO', addDaysISO(d.startISO, Array.isArray(v) ? v[0] : v))} />
                   </Dial>
                 </div>
-                <div className="mt-7"><VoiceBrief onText={(t) => setNotes((n) => (n ? `${n} ${t}` : t).slice(0, 1000))} />{notes && <p className="mt-2 text-[13px] text-grey-1">&ldquo;{notes}&rdquo;</p>}</div>
                 <button onClick={() => read()} disabled={busy || !files.length} className="g-btn mt-7 w-full">
                   {busy ? 'Reading…' : files.length ? `Read ${files.length} reference${files.length > 1 ? 's' : ''}` : 'Pick or drop references to start'}
                 </button>

@@ -13,6 +13,9 @@ import { MessagesScreen } from '@/components/messages-screen';
 import { BrandLogo } from '@/components/brand-logo';
 import { HeroDrop } from '@/components/hero-drop';
 import { PlansChange } from './PlansChange';
+import { useState } from 'react';
+import { ArrowRight, Play, X } from 'lucide-react';
+import { DEMO_VIDEO, videoEmbed } from '@/lib/site';
 import { flagUrl } from '@/lib/agencies';
 import { AnimatedList } from '@/components/ui/animated-list';
 import { NumberTicker } from '@/components/ui/number-ticker';
@@ -92,13 +95,12 @@ function Pop({ children, className, depth, delay = 0 }: { children: React.ReactN
   );
 }
 
-function Feature({ title, tag, date, light, children }: { title: string; tag: string; date: string; light?: boolean; children: React.ReactNode }) {
+function Feature({ title, light, children }: { title: string; light?: boolean; children: React.ReactNode }) {
   return (
     <div>
       <div className={`relative aspect-square overflow-hidden rounded-[22px] ${light ? 'shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]' : ''}`}>{children}</div>
       <div className="mt-4 px-1">
         <p className="text-[19px] leading-6 tracking-[-0.01em] text-neutral-950">{title}</p>
-        <p className="mt-2 text-[14px]"><span className="text-neutral-900">{tag}</span> <span className="ml-2 text-neutral-400">{date}</span></p>
       </div>
     </div>
   );
@@ -121,6 +123,7 @@ function Bubble({ children, tone }: { children: React.ReactNode; tone: 'alert' |
 }
 
 export function Landing({ cap, stills, routes, best, people, moment }: Props) {
+  const [video, setVideo] = useState(false);
   const steps = [
     { k: 'Brief', t: 'Drop a reference. You get the look, palette, light and shot list.' },
     { k: 'Plans', t: `${routes.length} ways to make it, each costed against the €${cap.toLocaleString('en-US')} cap.` },
@@ -139,7 +142,7 @@ export function Landing({ cap, stills, routes, best, people, moment }: Props) {
           <Wordmark className="h-[24px]" />
           <nav className="flex items-center gap-8">
             <a href="#agent" className="hidden hover:text-neutral-950 md:inline">How it works</a><a href="#changes" className="hidden hover:text-neutral-950 md:inline">When things change</a>
-            <Link href="/people" className="hidden hover:text-neutral-950 md:inline">Your people</Link>
+            <a href="/try" className="hidden hover:text-neutral-950 md:inline">See a live board</a>
             <Link href="/new" className="rounded-full bg-neutral-950 px-5 py-2.5 text-white">Start a shoot</Link>
           </nav>
         </header>
@@ -149,8 +152,12 @@ export function Landing({ cap, stills, routes, best, people, moment }: Props) {
             Stay creative.<br /><span className="text-neutral-400">Production&rsquo;s handled.</span>
           </motion.h1>
           <p className="mx-auto mt-6 max-w-xl text-[17px] leading-7 text-neutral-600">
-            For producers of fashion shoots. Drop your references: we find the models, crew and places, call their agents, plan the day, and keep everyone updated when something changes.
+            For fashion producers. Drop your references, get the cast, crew, places and a day plan everyone sees.
           </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            {DEMO_VIDEO && <button onClick={() => setVideo(true)} className="inline-flex h-12 items-center gap-2 rounded-full bg-neutral-950 px-6 text-[15px] text-white"><Play className="size-4 fill-white" /> Watch the 90 s demo</button>}
+            <a href="/try" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] text-neutral-950 shadow-[inset_0_0_0_1px_rgba(0,0,0,.1)] hover:bg-neutral-50">See a live board <ArrowRight className="size-4" /></a>
+          </div>
         </div>
         <div className="relative z-20 mx-auto mt-12 max-w-5xl px-6">
           <HeroDrop />
@@ -161,12 +168,12 @@ export function Landing({ cap, stills, routes, best, people, moment }: Props) {
       <section id="agent" className="relative z-[1]">
         <div className="mx-auto max-w-6xl border-x border-neutral-200/80 px-6 py-24 md:px-10">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="font-[family-name:var(--font-inter)] text-4xl font-light tracking-[-0.035em] text-neutral-950 md:text-5xl">Before the shoot. <span className="text-neutral-400">The agent does the legwork.</span></h2>
+            <h2 className="font-[family-name:var(--font-inter)] text-4xl font-light tracking-[-0.035em] text-neutral-950 md:text-5xl">Before the shoot. <span className="text-neutral-400">We do the legwork.</span></h2>
             <Link href="/new" className="rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-[15px] shadow-[0_1px_2px_rgba(0,0,0,.04)]">Try it</Link>
           </div>
 
           <div className="mt-12 grid gap-4 md:grid-cols-2">
-            <Feature title="Scouts real places for the look" tag="Location scout" date="Brief">
+            <Feature title="Scouts real places for the look">
               <div className="grid h-full grid-cols-2 grid-rows-2 gap-2 bg-white p-2">
                 {LOC_SHOWCASE.map((l, i) => (
                   <div key={l.name} className={`relative overflow-hidden rounded-[16px] ${i === 0 ? 'row-span-2' : ''}`}>
@@ -180,7 +187,7 @@ export function Landing({ cap, stills, routes, best, people, moment }: Props) {
                 ))}
               </div>
             </Feature>
-            <Feature title="Calls agencies in their language" tag="Voice" date="Team">
+            <Feature title="Calls agencies in their language">
               <div className="flex h-full flex-col justify-center gap-3 bg-white p-7">
                 <div className="flex items-center gap-3 text-[13px] text-neutral-500"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex size-2 rounded-full bg-emerald-500" /></span> On the call · Elite Paris · French</div>
                 <div className="flex h-10 items-center justify-between rounded-2xl bg-gradient-to-r from-[#eef3f9] via-[#dde8f5] to-[#eef3f9] px-3">
@@ -205,17 +212,28 @@ export function Landing({ cap, stills, routes, best, people, moment }: Props) {
 
       <PlansChange />
 
+      {video && DEMO_VIDEO && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/80 p-6 backdrop-blur-sm" onClick={() => setVideo(false)}>
+          <button aria-label="Close" className="absolute right-6 top-6 flex size-11 items-center justify-center rounded-full bg-white/15 text-white"><X className="size-5" /></button>
+          <div className="aspect-video w-full max-w-5xl overflow-hidden rounded-2xl bg-black" onClick={(e) => e.stopPropagation()}>
+            {videoEmbed(DEMO_VIDEO).kind === 'file'
+              ? <video src={DEMO_VIDEO} controls autoPlay playsInline className="size-full" />
+              : <iframe src={videoEmbed(DEMO_VIDEO).src} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className="size-full" title="good spread demo" />}
+          </div>
+        </div>
+      )}
+
       {/* Footer: blue liquid band, the line, links, the wordmark big */}
       <footer className="relative z-[1] mt-10 overflow-hidden text-white">
         <div className="absolute inset-0"><Grainient colors={['#9fb8d8', '#6f8fbd', '#3f5f8f', '#b9cbe0']} grainAnimated={false} grainAmount={0.1} speed={0.35} flow={1.4} softness={0.9} dpr={0.75} /></div>
         <div className="gs-grain" />
         <div className="relative mx-auto max-w-[1320px] px-6 pt-24">
           <div className="flex flex-wrap items-end justify-between gap-8">
-            <h2 className="text-[56px] font-normal leading-[1.02] tracking-[-0.04em] md:text-[72px]">Stay creative.<br /><span className="text-white/60">Production&rsquo;s handled.</span></h2>
+            <h2 className="text-[56px] font-normal leading-[1.02] tracking-[-0.04em] md:text-[72px]">Producers plan it.<br /><span className="text-white/60">Talent lives it.</span></h2>
             <Link href="/new" className="inline-flex h-14 items-center rounded-full bg-white px-8 text-[16px] font-medium text-neutral-950">Start a shoot</Link>
           </div>
           <div className="mt-16 grid grid-cols-2 gap-8 border-t border-white/20 pt-8 text-[14px] md:grid-cols-4">
-            <div><div className="text-white/50">Product</div><div className="mt-3 flex flex-col gap-2"><Link href="/new" className="hover:underline">Start a shoot</Link><Link href="/people" className="hover:underline">People</Link><Link href="/board/jacket-campaign" className="hover:underline">Shoot day board</Link></div></div>
+            <div><div className="text-white/50">Product</div><div className="mt-3 flex flex-col gap-2"><Link href="/new" className="hover:underline">Start a shoot</Link><a href="/try" className="hover:underline">See a live board</a></div></div>
             <div><div className="text-white/50">How it works</div><div className="mt-3 flex flex-col gap-2"><a href="#agent" className="hover:underline">Before the shoot</a><a href="#changes" className="hover:underline">When things change</a></div></div>
             <div><div className="text-white/50">Built at</div><div className="mt-3">Unfair Weekend<br />Vilnius, November 2026</div></div>
             <div><div className="text-white/50">Code</div><div className="mt-3"><a href="https://github.com/geraslabaigeras-oss/good-spread" target="_blank" rel="noreferrer" className="hover:underline">GitHub ↗</a></div></div>
